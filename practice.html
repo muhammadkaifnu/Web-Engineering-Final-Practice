@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Registration Form</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    .main {
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: 100%;
+      background: url(bg.jpg) no-repeat center center/cover;
+      position: fixed;
+      z-index: -1;
+      filter: blur(5px) brightness(0.7);
+    }
+    .form {
+      height: 100%;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+    .bg-form {
+      background: rgba(128, 128, 128, 0.406);
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+    }
+    input, label {
+      margin: 10px;
+      display: block;
+    }
+    span {
+      color: red;
+      font-size: 12px;
+      display: block;
+      margin-bottom: 10px;
+    }
+    button {
+      margin-top: 20px;
+      height: 50px;
+      width: 100px;
+    }
+    #response {
+      margin-top: 10px;
+      color: green;
+    }
+  </style>
+</head>
+<body>
+  <div class="main"></div>
+  <div class="form">
+    <div class="bg-form">
+      <form id="register-form">
+        <label for="firstname">First Name</label>
+        <input type="text" name="firstname" id="firstname" required />
+        <span id="firstNameError"></span>
+
+        <label for="lastname">Last Name</label>
+        <input type="text" name="lastname" id="lastname" required />
+        <span id="lastNameError"></span>
+
+        <label for="username">Username</label>
+        <input type="text" name="username" id="username" required />
+        <span id="usernameError"></span>
+
+        <label for="email">Email</label>
+        <input type="email" name="email" id="email" required />
+        <span id="emailError"></span>
+
+        <label for="password">Password</label>
+        <input type="password" name="password" id="password" required />
+        <span id="passwordError"></span>
+
+        <button id="submit-button">Submit</button>
+        <div id="response"></div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('submit-button').addEventListener('click', (event) => {
+      event.preventDefault();
+
+      // Getting values
+      const firstname = document.getElementById('firstname').value.trim();
+      const lastname = document.getElementById('lastname').value.trim();
+      const username = document.getElementById('username').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value.trim();
+
+      // Error spans
+      const firstNameError = document.getElementById('firstNameError');
+      const lastNameError = document.getElementById('lastNameError');
+      const usernameError = document.getElementById('usernameError');
+      const emailError = document.getElementById('emailError');
+      const passwordError = document.getElementById('passwordError');
+      const responseBox = document.getElementById('response');
+
+      // Clear all previous errors
+      firstNameError.innerText = '';
+      lastNameError.innerText = '';
+      usernameError.innerText = '';
+      emailError.innerText = '';
+      passwordError.innerText = '';
+      responseBox.innerText = '';
+
+      let valid = true;
+
+      // Validation
+      if (firstname === '') {
+        firstNameError.innerText = 'Please enter First Name';
+        valid = false;
+      }
+
+      if (lastname === '') {
+        lastNameError.innerText = 'Please enter Last Name';
+        valid = false;
+      }
+
+      const usernameChk = username.match(/^(?=.*[a-zA-Z])(?=.*\d)(?=.*[^a-zA-Z\d]).+$/);
+      if (!usernameChk) {
+        usernameError.innerText = 'Username must contain letters, numbers, and a special character';
+        valid = false;
+      }
+
+      if (password.length < 8 || !password.match(/^(?=.*[a-zA-Z])(?=.*\d)(?=.*[^a-zA-Z\d]).+$/)) {
+        passwordError.innerText = 'Password must be at least 8 characters and include letters, numbers, and symbols';
+        valid = false;
+      }
+
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) {
+        emailError.innerText = 'Incorrect email format';
+        valid = false;
+      }
+
+      if (valid) {
+        const formData = new FormData();
+        formData.append("firstname", firstname);
+        formData.append("lastname", lastname);
+        formData.append("username", username);
+        formData.append("email", email);
+        formData.append("password", password);
+
+        fetch("register.php", {
+          method: "POST",
+          body: formData
+        })
+        .then(response => response.text())
+        .then(data => {
+          responseBox.innerText = data;
+          alert("Form submitted successfully");
+        })
+        .catch(error => {
+          responseBox.innerText = "Error: " + error;
+        });
+      } else {
+        alert("Form not submitted due to errors");
+      }
+    });
+  </script>
+</body>
+</html>
